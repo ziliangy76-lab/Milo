@@ -1,0 +1,9 @@
+.milo/
+__pycache__/
+.venv/
+.env*
+*.sqlite*
+*.log
+build/
+Milo.exe
+Milo.runtime/

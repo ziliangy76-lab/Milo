@@ -1,0 +1,53 @@
+html,body { margin:0; width:100%; height:100%; overflow:hidden; user-select:none; background:transparent; }
+.stage { position:absolute; inset:7.5%; }
+body:not([data-sheet]) .stage { opacity:0 }
+.mi-magic { position:absolute; inset:0; width:100%; height:100%; pointer-events:none }
+.mi-burst { position:absolute; inset:0; pointer-events:none }
+.mi-burst i { aspect-ratio:1; background:#ffda93; clip-path:polygon(50% 0,61% 37%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 37%) }
+.mi-float,.mi-move,.mi-frames,.mi-orb{position:absolute;inset:0;display:block;pointer-events:none}
+.mi-float{animation:mi-air 4.8s ease-in-out infinite}
+.mi-frames{overflow:hidden;filter:drop-shadow(0 3px 3px #280e2648)}
+.mi-live{display:none;position:absolute;max-width:none;max-height:none;left:-3.82775%;top:-3.82775%;width:107.65550%;height:107.65550%;pointer-events:none}
+.mi-frames.mi-ready{overflow:visible}
+.mi-ready .mi-live{display:block}
+.mi-ready .mi-atlas{visibility:hidden}
+.mi-frames img{display:block;position:absolute;inset:0 auto auto 0;width:200%;height:200%;max-width:none;max-height:none;user-select:none;-webkit-user-drag:none}
+body[data-pose="happy"] .mi-atlas{transform:translateX(-50%)}
+body[data-pose="think"] .mi-atlas{transform:translateY(-50%)}
+body[data-pose="sleep"] .mi-atlas{transform:translate(-50%,-50%)}
+.mi-orb{width:100%;height:100%;visibility:hidden}
+body[data-pose="orb"] .mi-orb{visibility:visible}
+body[data-pose="orb"] .mi-frames,body[data-pose="orb"] .mi-bead{visibility:hidden}
+.mi-bead{position:absolute;left:82.7%;top:40.5%;width:31%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle closest-side,#ffffecb0 0,#ffee9897 12%,#fca33b48 43%,transparent 99%);mix-blend-mode:screen;animation:mi-shine 3.8s ease-in-out infinite}
+body[data-pose="happy"] .mi-bead{left:84.6%;top:42.2%;width:41%;animation-duration:1.5s}
+body[data-pose="think"] .mi-bead{left:85.1%;top:30.4%;animation-duration:2.2s}
+body[data-pose="sleep"] .mi-bead{left:61.3%;top:54.1%;animation-duration:6.5s}
+body[data-sheet^="snow"][data-pose="idle"] .mi-bead{left:83.6%;top:41.7%}
+body[data-sheet^="snow"][data-pose="happy"] .mi-bead{left:82.8%;top:42.5%}
+body[data-sheet^="snow"][data-pose="think"] .mi-bead{left:84.3%;top:35.1%}
+body[data-sheet^="snow"][data-pose="sleep"] .mi-bead{left:59%;top:52%}
+body[data-sheet^="snow"][data-pose="think"] .mi-think{left:68%;top:55%}
+body[data-sheet^="snow"][data-pose="sleep"] .mi-sleep{left:66%;top:17%}
+body[data-sheet^="snow"] .mi-move:after { content:"";position:absolute;left:27%;top:40%;width:19%;aspect-ratio:1;
+  translate:-50% -50%;background:radial-gradient(circle closest-side,#fffad380,#ffda7545 40%,transparent);mix-blend-mode:screen;
+  animation:mi-shine 2.7s ease-in-out infinite;display:none }
+body[data-sheet^="snow"][data-pose="think"] .mi-move:after {display:block;top:39%;animation-duration:1.45s}
+body[data-sheet="snow-tech"][data-pose="idle"] .mi-move:after {display:block}
+body[data-sheet="snow-tech"][data-pose="happy"] .mi-move:after {display:block;left:23%}
+body[data-sheet="snow-tech"][data-pose="sleep"] .mi-move:after {display:block;left:22%;animation-duration:6s}
+.mi-sleep,.mi-think{display:none}
+body[data-pose="sleep"] .mi-sleep{display:block;position:absolute;left:78%;top:26%;width:15%;height:15%}
+.mi-sleep i{position:absolute;bottom:20%;width:23%;aspect-ratio:1;border-radius:50%;border:1px solid #ffe7b2cf;background:radial-gradient(circle at 34% 26%,#fffff2e5 5%,#ffdc983b 32%,#ffe7b7a6);animation:mi-dream 4.8s ease-out infinite both}
+.mi-sleep i:nth-child(2){animation-delay:-1.6s;width:15%}
+.mi-sleep i:nth-child(3){animation-delay:-3.2s;width:20%}
+body[data-pose="think"] .mi-think{position:absolute;display:flex;align-items:center;justify-content:space-between;left:74%;top:56%;width:7.2%;transform:rotate(-7deg)}
+.mi-think i{background:#fffde7;box-shadow:0 0 7px #ffce6e;width:16%;aspect-ratio:1;border-radius:50%;animation:mi-shine 1.5s ease-in-out infinite}
+.mi-think i:nth-child(2){animation-delay:.22s}
+.mi-think i:nth-child(3){animation-delay:.44s}
+.mi-burst{filter:drop-shadow(0 0 3px #fff492)}
+.mi-burst i{opacity:0;position:absolute;left:84.6%;top:42.2%}
+@keyframes mi-air{0%,100%{transform:translateY(1%)}50%{transform:translateY(-1.55%)}}
+@keyframes mi-shine{0%,100%{opacity:.16}50%{opacity:.93}}
+@keyframes mi-dream{0%{opacity:0;transform:translate(0,0)}16%{opacity:.85}65%{opacity:.6;transform:translate(145%,-165%)}100%{opacity:0;transform:translate(160%,-300%)}}
+body.paused * { animation-play-state:paused !important; }
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}

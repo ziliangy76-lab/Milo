@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' qrc:; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'">
+  <title>Milo</title>
+  <link rel="stylesheet" href="pet.css">
+  <script defer src="qrc:///qtwebchannel/qwebchannel.js"></script>
+  <script defer src="snow.js"></script>
+  <script defer src="pet.js"></script>
+</head>
+<body data-pose="idle">
+  <div class="stage">
+    <div class="mi-float">
+      <div class="mi-move">
+        <div class="mi-frames">
+          <img class="mi-atlas" src="milo.png" width="1254" height="1254" alt="Milo">
+          <canvas class="mi-live" width="675" height="675"></canvas>
+        </div>
+        <div class="mi-bead"></div>
+        <div class="mi-sleep"><i></i><i></i><i></i></div>
+        <div class="mi-think"><i></i><i></i><i></i></div>
+        <canvas class="mi-orb" width="720" height="720"></canvas>
+      </div>
+    </div>
+    <div class="mi-burst"></div>
+    <canvas class="mi-magic" width="480" height="480"></canvas>
+  </div>
+</body>
+</html>
