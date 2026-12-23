@@ -4,9 +4,9 @@
 
 Milo 是一个用 Python 和 PySide6 开发的 Windows 桌宠。单击角色可以打开聊天气泡，查看待办、安排阅读时间或开始专注。她会跟随鼠标移动视线，在工作和休息时切换动作与穿搭。
 
-桌面端目前使用本地指令和 SQLite，无需 API 密钥。用户可以在记忆库里编辑、暂停、恢复或删除记忆。聊天和执行记录只保留在本次运行中。
+桌面端默认使用本地指令和 SQLite，无需 API 密钥。用户可以在记忆库里编辑、暂停、恢复或删除记忆。聊天和执行记录只保留在本次运行中。
 
-云端模型和跨会话聊天仍在设计中。[Agent 模块](agent.py) 包含用于本机 Ollama 的工具调用循环，桌面端默认没有启用它。
+可在**模型中心**使用 ChatGPT 套餐登录，或保存多套 API 连接。支持 OpenAI Chat Completions、OpenAI Responses 和 Gemini Native，可连接云端或本机模型。Milo 支持流式显示、停止生成和短期上下文。模型只处理文字对话，Milo 在本机执行记忆、待办和计时指令。[Agent 模块](agent.py) 还包含用于本机 Ollama 的工具调用循环，桌面端默认没有启用它。
 
 <br clear="right">
 
@@ -24,6 +24,8 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-desktop.txt
 
 首次启动后，可以在气泡里输入「只有 20 分钟」，再试试「开始专注」。输入「记忆库」可以查看和管理本机保存的内容。
 
+单击气泡上方的 **本机 ⌄**，进入 **模型中心 → 添加 API 服务**。选择预设或填写自定义地址，配置密钥后获取列表或手填模型 ID，点 **保存 → 启用**。启动时使用 `desktop.py --models` 可直接打开模型中心。请只在原生密码框输入密钥。详见[模型设置、用量和隐私](DESKTOP.md#模型中心)。
+
 如果已有 Milo 在运行，再次启动会唤回原窗口。要查看新的源码效果，请先完成当前计时并从托盘退出旧实例。退出会结束当前会话。
 
 ## 开发入口
@@ -32,6 +34,8 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-desktop.txt
 | --- | --- |
 | 桌宠窗口、鼠标跟随与角色动作 | [window.py](companion/window.py) · [pet.js](companion/art/pet.js) |
 | 聊天气泡与悬浮控制台 | [panels.py](companion/panels.py) · [panels.js](companion/art/panels.js) |
+| 模型中心和对话状态 | [model_panel.py](companion/model_panel.py) · [models.js](companion/art/models.js) |
+| 多服务商配置、对话协议、授权和传输 | [api_profiles.py](companion/api_profiles.py) · [models.py](companion/models.py) · [model_auth.py](companion/model_auth.py) · [model_http.py](companion/model_http.py) |
 | 本地指令与工具调用 | [reading.py](companion/reading.py) · [agent.py](agent.py) |
 | 记忆检索、版本和权限 | [memory.py](memory.py) · [library.py](companion/library.py) |
 

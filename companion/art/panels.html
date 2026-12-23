@@ -6,9 +6,11 @@
   <title>Milo</title>
   <link rel="stylesheet" href="panels.css">
   <link rel="stylesheet" href="management.css">
+  <link rel="stylesheet" href="models.css">
   <script defer src="qrc:///qtwebchannel/qwebchannel.js"></script>
   <script defer src="orbit.js"></script>
   <script defer src="management.js"></script>
+  <script defer src="models.js"></script>
   <script defer src="panels.js"></script>
 </head>
 <body>
@@ -89,6 +91,7 @@
       <button class="xo-tab xo-tlist" type="button" aria-pressed="true"><svg class="xo-i" aria-hidden="true"><use href="#mm-book"/></svg>阅读清单</button>
       <button class="xo-tab xo-tlog" type="button" aria-pressed="false"><svg class="xo-i" aria-hidden="true"><use href="#mm-history"/></svg>执行记录</button>
       <button class="xo-tab xo-tmem" type="button" aria-pressed="false"><svg class="xo-i" aria-hidden="true"><use href="#mm-orbit"/></svg>记忆库</button>
+      <button class="xo-tab xo-tmodels" type="button" aria-pressed="false"><svg class="xo-i" aria-hidden="true"><use href="#mm-settings"/></svg>模型中心</button>
       <span class="xo-tab-info">已读 0 / 3</span>
     </div>
     <div class="xo-content">
@@ -127,6 +130,75 @@
       </div>
       <div class="xo-log" hidden></div>
       <div class="xo-mem" hidden></div>
+      <section class="ml-zone" hidden aria-label="模型中心">
+        <div class="ml-current">
+          <span class="ml-dot"></span><strong class="ml-title">当前使用本机指令</strong>
+          <button class="ml-local" type="button">切回本机</button>
+          <label class="ml-policy" title="连续对话只带当前连接与模型最近 6 轮完整问答。切换后重新开始。">
+            连续对话 <button class="ml-toggle" role="switch" aria-checked="true" type="button" aria-label="连续对话"></button>
+          </label>
+        </div>
+        <div class="ml-workspace">
+          <div class="ml-side">
+            <div class="ml-row ml-heading"><strong>我的连接</strong><span class="ml-count"></span></div>
+            <button type="button" class="ml-add"><svg class="xo-i"><use href="#mm-plus"/></svg>添加 API 服务</button>
+            <div class="ml-providers" role="group" aria-label="已保存的连接"></div>
+          </div>
+          <div class="ml-config">
+            <div class="ml-row ml-heading">
+              <strong class="ml-name"></strong><small class="ml-saved"></small>
+              <div class="ml-actions">
+                <button type="button" class="ml-usage">管理用量 ↗</button>
+                <button type="button" class="ml-disconnect">删除</button>
+              </div>
+            </div>
+            <div class="ml-plan" hidden>
+              <svg class="ml-orbit-icon xo-i"><use href="#mm-orbit"/></svg>
+              <p class="ml-intro">在浏览器中登录并授权 Milo 使用你的 ChatGPT 套餐。Milo 无法读取 ChatGPT 中的对话和记忆。</p>
+              <button class="ml-connect" type="button">使用 ChatGPT 登录</button>
+            </div>
+            <div class="ml-api">
+              <div class="ml-pair">
+                <label>服务商预设<select class="ml-preset" aria-label="服务商预设"></select></label>
+                <label>接口协议<select class="ml-protocol" aria-label="接口协议">
+                  <option value="chat">OpenAI Chat Completions</option>
+                  <option value="responses">OpenAI Responses</option>
+                  <option value="gemini">Gemini Native</option>
+                </select></label>
+              </div>
+              <div class="ml-pair">
+                <label>服务名称<input class="ml-alias" placeholder="例如 我的 API" maxlength="40" autocomplete="off"></label>
+                <div class="ml-secret"><span>API Key</span>
+                  <button type="button" class="ml-key"><svg class="xo-i"><use href="#mm-lock"/></svg>
+                    <span>输入密钥</span><b>›</b></button>
+                </div>
+              </div>
+              <label>Base URL<input class="ml-url" placeholder="https://api.example.com/v1" maxlength="512" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <div class="ml-fields">
+              <div class="ml-row ml-caption-row">
+                <label for="ml-model-input">模型 ID</label>
+                <button class="ml-edit" type="button">手填 ID</button>
+              </div>
+              <div class="ml-row">
+                <select class="ml-model" aria-label="选择模型"></select>
+                <input class="ml-custom" id="ml-model-input" placeholder="如 org/model-name" autocomplete="off" spellcheck="false" maxlength="200">
+                <button class="ml-refresh" type="button">获取列表</button>
+              </div>
+            </div>
+            <div class="ml-row ml-buttons">
+              <button class="ml-test" type="button">测试连接</button>
+              <button class="ml-save" type="button">保存</button>
+              <button class="ml-use" type="button">启用</button>
+            </div>
+          </div>
+        </div>
+        <div class="ml-announce">
+          <span class="ml-info" role="status" aria-live="polite"></span>
+          <button type="button" class="ml-cancel" hidden>取消</button>
+        </div>
+        <p class="ml-footnote"><svg class="xo-i"><use href="#mm-shield"/></svg>长期记忆和待办留在本机。切换连接会重置上下文，无痕聊天会停用模型。</p>
+      </section>
       <div class="xo-detail" hidden>
         <button type="button" class="xo-back"><svg class="xo-i" aria-hidden="true"><use href="#xo-back"/></svg>返回清单</button>
         <h3></h3><p></p>
@@ -148,12 +220,17 @@
       <svg class="xo-i xo-spark" aria-hidden="true"><use href="#xo-star"/></svg><h2>Milo</h2>
       <span class="xo-sound" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></span>
       <span class="xo-private" hidden>无痕聊天</span>
+      <button type="button" class="ml-open" title="打开模型中心" aria-label="打开模型中心">本机</button>
       <button type="button" class="xo-iconbutton xo-pop" aria-label="展开任务控制台" title="展开任务控制台" hidden><svg class="xo-i" aria-hidden="true"><use href="#xo-zoom"/></svg></button>
       <button type="button" class="xo-iconbutton xo-dismiss" aria-label="隐藏对话气泡" title="隐藏气泡"><svg class="xo-i" aria-hidden="true"><use href="#xo-cross"/></svg></button>
     </header>
     <div class="xo-chat" aria-live="polite">
       <div class="xo-mine" hidden></div>
       <p class="xo-answer">我在。想接着做手上的事，还是打开阅读清单？</p>
+    </div>
+    <div class="ml-context" hidden>
+      <span class="ml-caption"></span>
+      <button type="button" class="ml-new">新对话</button>
     </div>
     <div class="xo-suggest">
       <button type="button" class="xo-chip xo-accept" hidden>确认记住</button>

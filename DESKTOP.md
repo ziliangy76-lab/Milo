@@ -37,7 +37,39 @@
 
 按 **Esc** 或点控制台右上方的减号收起控制台。气泡右上角的叉号只关气泡。点控制台上的对话图标或单击角色可以唤回。需要同时收起两个窗口时，在右键菜单选 **收起对话窗口**。
 
-当前版本使用本地指令、项目已有的记忆和待办工具。阅读清单内置，未联网搜索。麦克风入口只显示功能状态，不会录音。未接通自由对话模型。
+阅读清单内置，未联网搜索。麦克风入口只显示功能状态，不会录音。
+
+### 模型中心
+
+每次启动默认使用本机指令。单击气泡上方的 **本机 ⌄**，或打开任务控制台的 **模型中心**。输入「模型中心」也能直接进入。可同时保存多套连接，每次选用其中一套。1.3 中已保存的 OpenAI API、Gemini 和 ChatGPT 连接可以继续使用，无需导出密钥。
+
+#### 添加和管理 API 服务
+
+1. 选择 **添加 API 服务**，从预设选择 OpenAI API、Gemini、DeepSeek、通义千问、硅基流动或本地模型。用 **自定义服务** 可以自行选择协议、填写地址。服务名称可以自定，同一家服务商的多个账号用不同名称区分。
+2. 核对 **Base URL** 和协议。这里填写含版本和网关路径前缀的服务根地址，例如 `https://api.example.com/v1`。Milo 自动拼接下表中的请求路径。远程连接须用 HTTPS。本机的 `localhost`、`127.0.0.1` 和 `[::1]` 可以用 HTTP。地址不得包含账号、密钥、查询参数或片段，Milo 不会跟随重定向。
+3. 点击 **输入密钥**，在系统密码框中再次核对地址，只向你信任的服务提供它自己的密钥。无鉴权的本机服务可以跳过此步。仅输入密钥或点 **保存** 不会发送网络请求。
+4. 点 **获取列表** 向当前服务查询模型。如果服务不支持列出模型，直接手填模型 ID，例如 `org/model-name:latest`。可选的 **测试连接** 会先请求确认，再单独发送「只回复 OK」，可能消耗服务额度，不附带已有对话。
+5. 点 **保存** 后再点 **启用**。气泡会显示正在使用的连接。切换时从左侧选择已保存的服务，确认模型再点 **启用**。操作失败不会自动改用其他服务。需要停用时点 **切回本机**。
+6. 选中连接即可改名、切换协议、更新地址或更换密钥。地址或协议变化后旧密钥不会转发，远程接口需要重新输入。保存后再启用新配置。离开编辑页会放弃未保存的密钥。**删除** 需确认，只移除当前连接及其本机凭证，不撤销服务商平台的 API Key。
+
+| 接口协议 | 对话路径 | 使用方式 |
+| --- | --- | --- |
+| [OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) | `/chat/completions` | 支持 Bearer 密钥、本机免密服务，以及流式或普通文本响应 |
+| [OpenAI Responses](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) | `/responses` | 文本流式回复，发送 `store=false` |
+| [Gemini Native](https://aistudio.google.com/docs/interactions-overview) | `/interactions` | 使用 `x-goog-api-key`，发送 `store=false`，需要支持 Interactions API |
+
+预设地址可以调整。请按相应服务的文档核对 [DeepSeek](https://api-docs.deepseek.com/zh-cn/)、[硅基流动](https://docs.siliconflow.cn/docs/userguide/quickstart) 和 [通义千问](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope) 的地域与工作空间要求。千问预填北京公共地址，部分工作空间需要专属地址。OpenAI API 项目独立计量。Gemini 免费服务请勿提交个人、敏感或机密信息，参见 [Google 条款](https://aistudio.google.com/docs/terms)。各服务的数据保留规则、用量和费用以相应账号和服务条款为准。
+
+#### ChatGPT 套餐登录
+
+选择左侧的 **ChatGPT**，在系统浏览器完成[官方授权](https://developers.openai.com/siwc/token-sharing-open-source)。选择账号可用的模型，点击 **启用**，首次使用时确认套餐用量。可在 **管理用量** 中查看相关信息。Milo 无法读取 ChatGPT 历史对话或记忆。此连接始终使用官方接口，登录令牌不会提供给其他服务。**断开连接** 会尝试撤销本次登录，若撤销未确认请在 ChatGPT 设置里复核。
+
+#### 对话与隐私
+
+- 试试「帮我想三个项目名」，再问「第二个有什么含义？」。**连续对话** 默认携带同一连接和模型最近至多 6 轮完整问答，历史总计不超过 12,000 个字符。关闭后每次只发送当前消息和固定的 Milo 角色说明。点击方形按钮可停止接收。已发出的内容仍可能计入用量。
+- **新对话**、切换模型或连接、更换密钥、切回本机和改变连续对话设置都会清空后续请求使用的上下文。之前的气泡文字仍可能留在当前窗口。中断或失败的回复不进入上下文。退出后清空本次对话。
+- 「记住」「添加任务」「我的待办」「生成便签」「开始专注」等指令仍由本机处理。启用模型后，普通消息会发给所选服务。涉及隐私的自由表述请先 **切回本机**。开启 **无痕聊天** 会停用模型并清空上下文。Milo 不自动附带记忆库、待办、执行记录或桌面内容。执行记录只记连接名称和完成状态。
+- 凭证由当前 Windows 用户的 DPAPI 加密，分开保存在 `.milo/cloud/`。请勿上传或共享这个目录。不要在聊天、模型 ID、服务名称、地址、源码或问题反馈中填写密钥。
 
 ### 记忆库和执行记录
 
@@ -137,9 +169,10 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-desktop.txt
 & .\.venv\Scripts\python.exe -B -m tests.smoke_desktop
 & .\.venv\Scripts\python.exe -B -m tests.smoke_panels
 & .\.venv\Scripts\python.exe -B -m tests.smoke_management
+& .\.venv\Scripts\python.exe -B -m tests.smoke_models
 ```
 
-第三行单独验证气泡输入、阅读清单、计时、工具记录和屏幕边缘停靠。第四行验证新增、改名、历史恢复、双向跳转、删除范围和无痕设置。两者均使用临时目录。开发时可以运行 `desktop.py --console` 随启动展示两扇窗口。
+第三行验证气泡输入、阅读清单、计时、工具记录和屏幕边缘停靠。第四行验证新增、改名、历史恢复、双向跳转、删除范围和无痕设置。第五行用模拟服务验证模型选择、流式回复、中断、跨服务上下文隔离和无痕聊天。测试均使用临时目录，无需账号或 API Key。开发时可以运行 `desktop.py --console` 随启动展示两扇窗口，或用 `desktop.py --models` 直接打开模型中心。
 
 ### 构建 Windows 成品
 

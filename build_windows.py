@@ -16,6 +16,7 @@ ART = ROOT / "companion" / "art"
 ASSETS = ("index.html", "pet.css", "pet.js", "snow.js", "star.svg",
           "panels.html", "panels.css", "panels.js", "orbit.js",
           "management.css", "management.js",
+          "models.css", "models.js",
           "milo.png", "snow.png", "snow-tech.png")
 RUNTIME = "Milo.runtime"
 

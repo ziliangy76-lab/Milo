@@ -53,7 +53,9 @@ def main():
     if server.hasPendingConnections():
         recall()
     pet.show()
-    if "--console" in sys.argv:
+    if "--models" in sys.argv:
+        panels.dispatch("models")
+    elif "--console" in sys.argv:
         panels.open(console=True, focus=False)
     return app.exec()
 

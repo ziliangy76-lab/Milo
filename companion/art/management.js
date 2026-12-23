@@ -266,7 +266,7 @@ function setupManagement(root, act) {
     state=s;
     const response=s.response;
     if(response)busy=false;
-    if(!s.desk||s.tab==="list"){
+    if(!s.desk||s.tab==="list"||s.tab==="models"){
       if(panel.open)finish();
       page.replaceChildren();
       events.replaceChildren();

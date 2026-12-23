@@ -13,7 +13,7 @@ function icon(selector, name) {
   find(selector + " use").setAttribute("href", "#xo-" + name);
 }
 const click = (selector, handler) => find(selector).addEventListener("click", handler);
-let bridge, state, lastMessages = "", manager;
+let bridge, state, lastMessages = "", manager, modelCenter;
 function act(action, value = "") {
   bridge.command(action, String(value));
 }
@@ -25,18 +25,34 @@ function node(tag, cls, content = "") {
 }
 
 function renderChat(s) {
-  const signature = JSON.stringify([s.messages, s.busy]);
+  const c = s.cloud, streaming = c.operation === "chat";
+  const signature = JSON.stringify([s.messages, s.busy, c.partial, c.operation]);
   if (lastMessages !== signature) {
     lastMessages = signature;
     const area = find(".xo-chat");
+    const follow = area.scrollHeight - area.scrollTop - area.clientHeight < 25;
+    const wasStreaming = !!area.querySelector(".ml-stream");
     const lines = s.messages.map(([role, value]) =>
       node(role === "user" ? "div" : "p", role === "user" ? "xo-mine" : "xo-answer", value));
-    if (s.busy) lines.push(node("p", "xo-answer pending", "让我想一想…"));
+    if (streaming) lines.push(node("p", "xo-answer ml-stream" + (c.partial ? "" : " pending"),
+      c.partial || "正在等待 " + c.label + " 回复…"));
+    else if (s.busy && !c.operation) lines.push(node("p", "xo-answer pending", "让我想一想…"));
     area.replaceChildren(...lines);
     const last = area.lastElementChild;
-    if (last) area.scrollTop = last.offsetTop - area.firstElementChild.offsetTop;
+    if (streaming || wasStreaming) {
+      if (follow || !wasStreaming) area.scrollTop = area.scrollHeight;
+    } else if (last) area.scrollTop = last.offsetTop - area.firstElementChild.offsetTop;
   }
-  find(".xo-send").disabled = s.busy || !!s.loading;
+  text(".ml-open", (c.provider === "chatgpt" ? "ChatGPT 套餐" : c.label) + " ⌄");
+  find(".ml-open").dataset.online = String(!!c.provider);
+  find(".ml-context").hidden = !c.provider;
+  text(".ml-caption", c.model + " · " + (c.context ? "上下文 " + c.count + " 轮" : "仅本条"));
+  find(".ml-caption").title = c.model;
+  find(".ml-new").disabled = s.busy;
+  find(".xo-send").disabled = (s.busy && !streaming) || !!s.loading;
+  find(".xo-send").title = streaming ? "停止生成" : "发送消息";
+  find(".xo-send").setAttribute("aria-label",find(".xo-send").title);
+  icon(".xo-send", streaming ? "stop" : "up");
   find(".xo-private").hidden = !s.prefs.private;
   find(".xo-accept").hidden = find(".xo-decline").hidden = !s.proposal;
   find(".xo-short").hidden = find(".xo-chatmode").hidden = s.proposal;
@@ -67,10 +83,14 @@ function renderConsole(s) {
   find(".xo-tlist").setAttribute("aria-pressed", String(!managing));
   find(".xo-tlog").setAttribute("aria-pressed", String(s.log));
   find(".xo-tmem").setAttribute("aria-pressed", String(s.tab === "memory"));
+  find(".xo-tmodels").setAttribute("aria-pressed", String(s.tab === "models"));
+  find(".ml-zone").hidden = s.tab !== "models";
+  if(s.tab === "models") modelCenter.update(s);
   find(".xo-log").hidden = !s.log;
   find(".xo-mem").hidden = s.tab !== "memory";
   find(".xo-hero").hidden = find(".xo-foot").hidden = managing;
-  find(".mm-footer").hidden = find(".mm-sky").hidden = !managing;
+  find(".mm-sky").hidden = !managing;
+  find(".mm-footer").hidden = !managing || s.tab === "models";
   find(".xo-detail").hidden = managing || s.paper < 0;
   find(".xo-list").hidden = managing || s.paper >= 0;
   text(".xo-tab-info", "已读 " + s.read.length + " / 3");
@@ -113,7 +133,9 @@ function bindChat() {
     else if (!state.busy) act("send", "我的待办");
   });
   click(".xo-voice", () => act("voice"));
-  click(".xo-send", submit);
+  click(".ml-open", () => act("models"));
+  click(".ml-new", () => act("ml-new"));
+  click(".xo-send", () => state.cloud.operation === "chat" ? act("ml-stop") : submit());
   input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) {
       event.preventDefault();
@@ -129,6 +151,8 @@ function bindChat() {
 }
 function bindConsole() {
   manager = setupManagement(panel, act);
+  modelCenter = setupModels();
+  click(".xo-tmodels", () => act("models"));
   click(".xo-fold", () => act("fold"));
   click(".xo-recall", () => act("bubble"));
   click(".xo-tlist", () => act("list"));

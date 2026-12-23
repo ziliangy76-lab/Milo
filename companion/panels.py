@@ -12,7 +12,10 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import QApplication, QWidget
 
 from memory import settings
+from .api_profiles import SECRET
 from .library import manage
+from .model_panel import ModelPanel
+from .models import local_only
 from .reading import NOTES, PAPERS, Reading, chat_request, local_intent
 
 HTML = Path(__file__).with_name("art") / "panels.html"
@@ -100,6 +103,8 @@ class PanelBridge(QObject):
 
     @Slot(str, str)
     def command(self, action, value):
+        if action.startswith("ml-") and action not in ("ml-new", "ml-local", "ml-stop") and self.window.kind != "console":
+            return
         if action == "manage":
             if self.window.kind == "console" and self.window.isVisible() and len(value) <= 4096:
                 self.window.controller.management(value)
@@ -213,6 +218,7 @@ class CompanionUI(QObject):
         self.messages = [("assistant", "我在。想接着做手上的事，还是打开阅读清单？")]
         self.pool = QThreadPool(self)
         self.pool.setMaxThreadCount(1)
+        self.cloud = ModelPanel(self)
         self.completed.connect(self.on_result)
         self.library_ready.connect(self.on_library)
         self.ticker = QTimer(self)
@@ -234,6 +240,7 @@ class CompanionUI(QObject):
     def snapshot(self, kind="console"):
         plan = self.reading
         data = dict(
+            cloud=self.cloud.snapshot(kind),
             desk=self.desk, busy=self.busy, log=self.tab == "log", tab=self.tab,
             minutes=plan.minutes, saved=plan.saved, read=sorted(plan.read),
             allocation=plan.allocation(), phase=plan.phase, remaining=plan.remaining(),
@@ -306,6 +313,7 @@ class CompanionUI(QObject):
         self.bubble.focus_input()
 
     def hide_all(self):
+        self.cloud.reset_editor()
         self.chat = self.desk = False
         self.memories = []
         if self.console and self.console.loaded:
@@ -316,6 +324,11 @@ class CompanionUI(QObject):
 
     def dispatch(self, action, value=""):
         if self.closing:
+            return
+        if self.tab == "models" and action in ("chat", "fold", "memory", "log", "list", "detail"):
+            self.cloud.reset_editor()
+        if action == "models" or action.startswith("ml-"):
+            self.cloud.handle(action, value)
             return
         if action == "send":
             self.send(value)
@@ -385,9 +398,20 @@ class CompanionUI(QObject):
         message = raw.strip()
         if not message or self.busy or self.loading or len(message) > 1500:
             return
+        if SECRET.search(message):
+            self.reply("消息里可能有密钥，已拦截。请在「模型中心」的专用输入框中配置。")
+            self.refresh()
+            return
         self.proposal = None
         self.messages.append(("user", message))
+        if message in ("模型中心", "模型设置", "切换模型"):
+            self.dispatch("models")
+            return
         intent = local_intent(message)
+        cloud = self.cloud.active and not self.prefs["private"]
+        # 问候和闲聊可交给所选模型。帮助、控制台和计时仍由本地处理。
+        if cloud and intent and intent[0] == "reply" and not local_only(message):
+            intent = None
         if intent:
             action, value = intent
             if action == "console":
@@ -401,7 +425,9 @@ class CompanionUI(QObject):
                                 "console": "打开了，点任意一篇可以看阅读重点。"}[action])
             self.dispatch(action, value)
             return
-
+        if cloud and not local_only(message):
+            self.cloud.send(message)
+            return
         self.query(message)
 
     def query(self, message, *, confirm=None):
@@ -426,17 +452,21 @@ class CompanionUI(QObject):
         self.reply(result["text"])
         self.proposal = result.get("proposal")
         self.prefs = result.get("prefs", self.prefs)
+        if self.prefs["private"]:
+            self.cloud.local()
+        if self.desk and self.tab == "models" and not self.cloud.cards:
+            self.cloud.inspect()
         for index, item in enumerate(result["trace"]):
             title, _, detail = item.partition(" · ")
             self.reading.record(title, detail, result.get("links", {}).get(index, ()),
                                 used_at=result.get("used_at"), saved_uid=result.get("saved_uid"))
-        if self.desk and self.tab != "list":
+        if self.desk and self.tab in ("memory", "log"):
             self.load_library()
             return
         self.refresh()
 
     def management(self, value):
-        if self.closing or not self.desk or self.tab == "list":
+        if self.closing or not self.desk or self.tab not in ("memory", "log"):
             return
         try:
             data = json.loads(value)
@@ -489,8 +519,10 @@ class CompanionUI(QObject):
             return
         self.library_error = ""
         memories = result.pop("memories")
-        self.memories = memories if self.desk and self.tab != "list" else []
+        self.memories = memories if self.desk and self.tab in ("memory", "log") else []
         self.prefs = result.pop("prefs")
+        if self.prefs["private"]:
+            self.cloud.local()
         if result.get("forgot"):
             self.reading.unlink(result["forgot"])
         if result.get("selected") and result.get("changed"):
@@ -515,6 +547,8 @@ class CompanionUI(QObject):
     def shutdown(self):
         self.closing = True
         self.ticker.stop()
+        if self.cloud.job:
+            self.cloud.job.cancel()
         self.pool.waitForDone()
         for window in (self.bubble, self.console):
             if window:
